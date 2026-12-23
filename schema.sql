@@ -59,6 +59,9 @@ alter table site_settings add column if not exists dashboard_show_vote_toasts bo
 alter table site_settings add column if not exists dashboard_curtain_enabled boolean not null default true;
 alter table site_settings add column if not exists dashboard_curtain_sound_enabled boolean not null default true;
 
+-- imagem de fundo própria do dashboard ao vivo (enviada no painel admin)
+alter table site_settings add column if not exists dashboard_custom_bg_url text;
+
 -- =====================================================
 -- TABELA: dashboard_config
 -- Guarda o token de acesso do dashboard ao vivo (link do

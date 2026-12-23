@@ -194,6 +194,9 @@
       if (window.applyVotacaoFont) window.applyVotacaoFont(s.font_pair);
       renderFontSwatches(s.font_pair || 'classic');
 
+      // imagem de fundo própria do dashboard
+      renderDashboardBg(s.dashboard_custom_bg_url);
+
       // fundo do dashboard = imagem da categoria em foco (desfocada)
       $('dashboard-bg-toggle').checked = !!s.dashboard_bg_from_card;
 
@@ -475,6 +478,46 @@
       showToast(err.message, true);
     } finally {
       els.bgUpload.value = '';
+    }
+  });
+
+  // ===== IMAGEM DE FUNDO DO DASHBOARD =====
+  function renderDashboardBg(url) {
+    const preview = $('dashboard-custom-bg-preview');
+    preview.style.backgroundImage = url ? `url('${url}')` : '';
+    preview.textContent = url ? '' : 'Nenhuma imagem definida ainda';
+    $('dashboard-custom-bg-remove').style.display = url ? 'inline-block' : 'none';
+  }
+
+  $('dashboard-custom-bg-upload').addEventListener('change', async (e) => {
+    const input = e.target;
+    const file = input.files[0];
+    if (!file) return;
+    const status = $('dashboard-custom-bg-status');
+    status.textContent = 'Enviando imagem…';
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const data = await api('/admin/settings/dashboard-background', { method: 'POST', body: fd });
+      renderDashboardBg(data.dashboard_custom_bg_url);
+      status.textContent = 'Fundo do dashboard atualizado ✓';
+      showToast('Imagem do dashboard atualizada!');
+    } catch (err) {
+      status.textContent = '';
+      showToast(err.message, true);
+    } finally {
+      input.value = '';
+    }
+  });
+
+  $('dashboard-custom-bg-remove').addEventListener('click', async () => {
+    try {
+      await api('/admin/settings/dashboard-background', { method: 'DELETE' });
+      renderDashboardBg(null);
+      $('dashboard-custom-bg-status').textContent = '';
+      showToast('Imagem do dashboard removida.');
+    } catch (err) {
+      showToast(err.message, true);
     }
   });
 
